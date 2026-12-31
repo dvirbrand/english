@@ -21,7 +21,7 @@ h1,h2,p{margin:0}h1{font-weight:900;font-size:38px;line-height:1.05}h2{font-weig
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.hero{position:relative;overflow:hidden;background:#8fb0bd url(img/sea.jpg) 58% 42%/cover;isolation:isolate}
+.hero{position:relative;overflow:hidden;background:#8fb0bd url(img/sea.jpg) 68% 42%/cover;isolation:isolate}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#e9f5f7e6,#e9f5f78c 26%,#e9f5f700 46%)}
 .home{height:min(560px,76vh)}.home .in{padding-top:24px}
@@ -132,7 +132,7 @@ D.ps=D.ps.map(p=>Object.assign(NEW(),p));
 const gx=(f,m)=>S.sex==='m'?m:f; // לשון פנייה
 const sx=t=>S.sex==='m'&&/^אני/.test(t)?t.replace('יכולה','יכול').replace('אוהבת','אוהב').replace('אוכלת','אוכל'):t;
 const PET=[['star','כוכב הים','m'],['shell','צדף הפנינה','m'],['fish','הדג הזהוב','m'],['puffer','דג הנפוחית','m'],['jelly','המדוזה','f'],['turtle','צב הים','m'],['octo','התמנון','m'],['dolphin','הדולפין','m']];
-const im=(n,c='')=>`<img src="img/${n}.webp" alt="" class="${c}">`;
+const STILL=matchMedia('(prefers-reduced-motion:reduce)').matches?'':'a/',im=(n,c='')=>`<img src="img/${STILL}${n}.webp" alt="" class="${c}">`;
 const got=i=>[0,1,2].filter(p=>(S.best[i+'-'+p]??0)>=.6).length;
 const pet=(i,f=got(i)/3)=>`<div class="pet ${f>=1?'free':''}" style="--f:${f*100}%">${f<1?im(PET[i][0],'sh'):''}${im(PET[i][0],'fr')}</div>`;
 const paint=()=>{const e=document.documentElement;e.style.setProperty('--ac',S.ac);e.dataset.age=S.age};paint();
@@ -185,16 +185,31 @@ const mark=(w,l)=>{ // הדגשת הצירוף
  const g=w[0].split('.');return g.map((x,i)=>(l.e?(i===g.length-1||i===g.length-3):l.k.includes(x)||l.k.some(k=>k.length===2&&k===x+g[i+1]&&k[0]===x)||l.k.some(k=>k===g[i-1]+x))?`<mark>${x}</mark>`:x).join('')};
 
 const pick1=p=>{S=p;D.cur=p.id;save();paint();row=0};
-function sky(){ // תנועת מים עדינה על התמונה
- const h=$('.hero');if(!h||calm)return;const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');const gl=c.getContext('webgl',{alpha:false});if(!gl)return;const img=new Image();
- img.onload=()=>{try{const sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);return o},p=gl.createProgram();
-  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}'));
-  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D i;uniform vec2 s,o;uniform float t;void main(){vec2 u=vec2(v.x,1.-v.y)*s+o;float m=smoothstep(.60,.76,u.y);float near=(u.y-.52)*2.;vec2 d=vec2(sin(u.y*70./(.4+near)+t*1.1+u.x*9.)*.0035+sin(u.x*31.-t*.8)*.002,sin(u.x*22.+t*1.3+u.y*34.)*.0045+sin(u.y*60.-t*1.7)*.002)*m*(.4+near);d.x+=(1.-smoothstep(.0,.36,u.y))*sin(t*.09)*.012;gl_FragColor=texture2D(i,clamp(u+d,.001,.999));}`));
-  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
-  const U=n=>gl.getUniformLocation(p,n),us=U('s'),uo=U('o'),ut=U('t');let last=0;h.prepend(c);
-  const f=t=>{if(!c.isConnected){gl.getExtension('WEBGL_lose_context')?.loseContext();return}requestAnimationFrame(f);if(t-last<32||scrollY>h.offsetHeight)return;last=t;const q=Math.min(1.5,devicePixelRatio||1),W=h.clientWidth,H=h.clientHeight;if(c.width!==(W*q|0)||c.height!==(H*q|0)){c.width=W*q|0;c.height=H*q|0;gl.viewport(0,0,c.width,c.height)}
-   const ia=img.width/img.height,ca=W/H,sx=ca>ia?1:ca/ia,sy=ca>ia?ia/ca:1;gl.uniform2f(us,sx,sy);gl.uniform2f(uo,(1-sx)*.58,(1-sy)*.42);gl.uniform1f(ut,t/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};requestAnimationFrame(f)}catch(e){c.remove()}};img.src='img/sea.jpg'}
+function sky(){ // מים זורמים וגולשת חיה מעל תמונת הים
+ const h=$('.hero');if(!h||calm)return;const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');const gl=c.getContext('webgl',{alpha:false});if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<2400)return;
+ Promise.all(['plate.jpg','flow.png','surfer.webp'].map(n=>new Promise((y,x)=>{const i=new Image();i.onload=()=>y(i);i.onerror=x;i.src='img/'+n}))).then(I=>{if(!h.isConnected)return;const sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);return o},p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D i,g,k;uniform vec2 s,o;uniform float t,fr;uniform vec4 bx;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(a),h(a+vec2(1,0)),f.x),mix(h(a+vec2(0,1)),h(a+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return n(p)*.5+n(p*2.1+7.)*.27+n(p*4.3+3.)*.15+n(p*8.7)*.08;}
+vec3 S(vec2 u,vec2 d,float m){vec2 q=clamp(u-d,.002,.998);float w=texture2D(g,q).b;if(abs(w-m)>.2)q=u;return texture2D(i,q).rgb;}
+void main(){vec2 u=vec2(v.x,1.-v.y)*s+o;vec3 F=texture2D(g,u).rgb;float m=F.b;vec2 P=u*bx.xy+vec2(0,bx.z);
+vec2 e=m<.2?vec2(-14.,0.):(F.rg-.5)*1000.*vec2(.42,.42);if(m>.2&&m<.7)e=e*.55+vec2(0.,sin(P.x*.012+t*1.4+P.y*.02)*14.);e/=bx.xy;
+float T=m<.2?9.:1.5,a=t/T+n(P*.006)*.35,p0=fract(a),p1=fract(a+.5);
+vec2 w=m<.2?vec2(0):vec2(sin(P.y*.055+t*1.9+P.x*.01),cos(P.x*.045-t*1.6))*(m>.7?1.6:2.4)/bx.xy;
+vec3 c=mix(S(u,e*(p0-.5)*T+w,m),S(u,e*(p1-.5)*T+w,m),abs(1.-2.*p0));
+vec2 bob=vec2(0.);vec2 A=vec2(538.,1137.),B=vec2(846.,1082.);float q=clamp(dot(P-A,B-A)/dot(B-A,B-A),-.62,1.02);vec2 L=A+(B-A)*q;float dy=P.y-L.y,dx=length(P-L);
+c*=1.-.42*exp(-pow((dy-26.)/26.,2.))*smoothstep(-.1,.15,q)*step(-20.,dy);
+float tr=smoothstep(-.62,-.05,q),wd=mix(34.,9.,smoothstep(-.4,.3,q));float fo=fb(vec2(P.x*.035+t*5.5,P.y*.06-t*1.2))*1.25*exp(-pow((dy-4.-wd*.3)/wd,2.))*tr*(1.-smoothstep(.75,1.02,q));
+fo=smoothstep(.34,.72,fo);c=mix(c,vec3(.86,.93,.95),fo*.9);
+vec2 r=(P-vec2(470.,770.))/vec2(460.,420.);if(r.x>0.&&r.x<1.&&r.y>0.&&r.y<1.){vec2 z=(vec2(mod(fr,8.),floor(fr/8.))+clamp(r,.004,.996))/vec2(8.,6.);vec4 b=texture2D(k,z);c=c*(1.-b.a)+b.rgb;}
+fo=smoothstep(.42,.8,fb(vec2(P.x*.05+t*6.,P.y*.08))*1.3*exp(-pow((dy-9.)/7.,2.))*smoothstep(-.1,.1,q)*(1.-smoothstep(.55,.9,q)));c=mix(c,vec3(.9,.95,.97),fo*.8);
+gl_FragColor=vec4(c,1.);}`));
+  gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);const U=n=>gl.getUniformLocation(p,n);
+  I.forEach((im,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,j===2);const F=j===2?gl.RGBA:gl.RGB;gl.texImage2D(gl.TEXTURE_2D,0,F,F,gl.UNSIGNED_BYTE,im);gl.uniform1i(U('igk'[j]),j)});
+  gl.uniform4f(U('bx'),1080,1260,380,0);const us=U('s'),uo=U('o'),ut=U('t'),uf=U('fr');let last=0,first=1;
+  const f=t=>{if(!c.isConnected&&!first){gl.getExtension('WEBGL_lose_context')?.loseContext();return}requestAnimationFrame(f);if(!first&&(t-last<32||scrollY>h.offsetHeight||document.hidden))return;last=t;const q=Math.min(1.5,devicePixelRatio||1),W=h.clientWidth,H=h.clientHeight;if(c.width!==(W*q|0)||c.height!==(H*q|0)){c.width=W*q|0;c.height=H*q|0;gl.viewport(0,0,c.width,c.height)}
+   const ia=1080/1260,ca=W/H,sx=ca>ia?1:ca/ia,sy=ca>ia?ia/ca:1,T=t/1000%600;gl.uniform2f(us,sx,sy);gl.uniform2f(uo,(1-sx)*.68,(1-sy)*.42);gl.uniform1f(ut,T);gl.uniform1f(uf,Math.floor(T*15)%45);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(first){first=0;h.prepend(c)}};requestAnimationFrame(f)}).catch(()=>{})}
 const LV=['עוד לא','מילים ראשונות','בסיסי','בינוני','טוב','מתקדם'],SK=[['v','מילים'],['g','דקדוק'],['l','שמיעה'],['r','קריאה']],PP=[['w','מילים','v'],['g','דקדוק','g'],['l','שמיעה','l'],['x','טקסט','r']],AIM=[['daily','חיי יום־יום'],['school','לימודים'],['travel','טיולים'],['work','עבודה']];
 const units=()=>U.filter(u=>!(kid()&&u.kid===0)).sort((a,b)=>a.lv-b.lv||(b.th===S.aim)-(a.th===S.aim));
 const known=(u,k)=>S.lv[k]>=u.lv,dn=id=>S.done[id]>=.6,waves=()=>S.lv.r<2;
@@ -266,7 +281,7 @@ build({w,l},fr,done){const g=w[0].split('.'),t=word(w);let ok=true,put=[];
    else{ok=false;$$('.slots button').forEach((s,j)=>bad[j]&&s.classList.add('bad'));foot('tip',`כמעט. ${gx('לחצי','לחץ')} על האותיות המסומנות כדי להחזיר אותן, ${gx('והקשיבי','והקשב')} שוב.`);say(t,1)}}})},
 crab({w},fr,done){const t=word(w),right=Math.random()<.45,o=right?t:first(w)[Math.random()*3|0];
  frame(fr,`<h2>${gx('את','אתה')} המורה: קראבי קרא נכון?</h2><div class="big">${en(t)}</div>${CRAB()}<div class="spk"><button data-s="${o}">${ICO}מה קראבי אמר</button></div><div class="op"><button data-a="1">קרא נכון</button><button data-a="0">טעה</button></div>`);bind();later(()=>say(o),250);
- $$('[data-a]').forEach(b=>b.onclick=()=>{const ok=(b.dataset.a==='1')===right;$$('[data-a]').forEach(x=>x.disabled=true);b.classList.add(ok?'yes':'no');win(b,ok);$('.crab').src='img/'+(ok===right?'crabyay':'crabhm')+'.webp';later(()=>say(t),380);foot(ok?'ok':'tip',(ok?(right?'נכון, קראבי למד טוב.':'תפסת אותו!'):'קראבי בלבל גם אותך.')+(right?` זאת באמת ${en(t)}.`:` הוא אמר ${en(o)}, וכתוב ${en(t)}.`),'הלאה',()=>done(ok,t))})},
+ $$('[data-a]').forEach(b=>b.onclick=()=>{const ok=(b.dataset.a==='1')===right;$$('[data-a]').forEach(x=>x.disabled=true);b.classList.add(ok?'yes':'no');win(b,ok);$('.crab').src='img/'+STILL+(ok===right?'crabyay':'crabhm')+'.webp';later(()=>say(t),380);foot(ok?'ok':'tip',(ok?(right?'נכון, קראבי למד טוב.':'תפסת אותו!'):'קראבי בלבל גם אותך.')+(right?` זאת באמת ${en(t)}.`:` הוא אמר ${en(o)}, וכתוב ${en(t)}.`),'הלאה',()=>done(ok,t))})},
 sent({s},fr,done){let ok=true;frame(fr,`<h2>${gx('קראי בקול, ואז בדקי','קרא בקול, ואז בדוק')}</h2><div class="tale" style="padding:20px 14px">${lines([s[0]])}</div><p>מה כתוב כאן?</p><div class="op one">${shuf(s.slice(1).map(sx)).map(o=>`<button data-o="${esc(o)}">${o}</button>`).join('')}</div>`);tale();
  $$('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.o===sx(s[1])){b.classList.add('yes');$$('[data-o]').forEach(x=>x.disabled=true);win(b,ok);later(()=>say(s[0],0,$$('.sn .w')),380);foot('ok',YES[Math.random()*5|0],'הלאה',()=>done(ok))}else{ok=false;b.classList.add('no');b.disabled=true;foot('tip',`לא זה. ${gx('לחצי','לחץ')} על המילים באנגלית לראות פירוש.`)}})},
 story({st},fr,done){frame(fr,`<h2>${gx('נסי','נסה')} קודם לבד</h2><p>נתקעת במילה? ${gx('לחצי','לחץ')} עליה.</p><div class="spk"><button id="all">${ICO}להקריא הכול</button><button id="sl" aria-pressed="false">לאט</button></div><div class="tale"><h3 class="en">${st.t}</h3>${lines(st.x)}</div>`);tale();
